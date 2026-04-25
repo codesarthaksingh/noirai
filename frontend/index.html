@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noir AI - Art Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">NOIR<span class="font-light">AI</span></div>
+        <div class="nav-links">
+            <a href="#" data-target="home-section" class="active">Home</a>
+            <a href="#" data-target="generate-section">Generate</a>
+            <a href="#" data-target="gallery-section">Gallery</a>
+            <a href="#" data-target="about-section">About</a>
+        </div>
+    </nav>
+
+    <main>
+        <section id="home-section" class="page-section">
+            <div class="hero">
+                <h1 class="hero-title">CREATE THE UNSEEN.</h1>
+                <p class="hero-subtitle">
+                    Transform your thoughts into striking visual art. Powered by AI, designed with minimalism. No noise, just strict monochrome focus.
+                </p>
+                <button class="btn btn-primary" onclick="navigateTo('generate-section')">START GENERATING</button>
+            </div>
+        </section>
+
+        <section id="generate-section" class="page-section hidden">
+            <div class="generate-container">
+                <div class="form-side">
+                    <h2 class="section-title">STUDIO</h2>
+                    <form id="generate-form">
+                        <div class="input-group">
+                            <label>Vision (Prompt)</label>
+                            <textarea id="prompt" placeholder="Describe your masterpiece..." required></textarea>
+                        </div>
+                        
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Style</label>
+                                <select id="style">
+                                    <option value="realistic">Realistic</option>
+                                    <option value="anime">Anime</option>
+                                    <option value="cartoon">Cartoon</option>
+                                    <option value="3d">3D Render</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Format</label>
+                                <select id="size">
+                                    <option value="square">Square</option>
+                                    <option value="portrait">Portrait</option>
+                                    <option value="landscape">Landscape</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <p id="error-message" class="error-text"></p>
+                        
+                        <button type="submit" class="btn btn-primary w-full" id="generate-btn">
+                            <span id="btn-text">GENERATE</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="preview-side" id="preview-container">
+                    <span class="empty-text">CANVAS EMPTY</span>
+                    <div id="loader" class="loader hidden"></div>
+                    <img id="result-image" class="hidden" alt="Generated Output">
+                    <div id="image-actions" class="image-actions hidden">
+                        <button class="btn btn-icon" id="download-btn" title="Download">↓</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="gallery-section" class="page-section hidden">
+            <div class="gallery-container">
+                <h2 class="section-title">ARCHIVES</h2>
+                <div id="gallery-loader" class="loader hidden" style="margin: 50px auto;"></div>
+                <div id="gallery-grid" class="grid">
+                    </div>
+            </div>
+        </section>
+
+        <section id="about-section" class="page-section hidden">
+            <div class="about-container">
+                <h2 class="section-title text-center">ABOUT NOIR AI</h2>
+                <p class="about-text">
+                    Noir AI is a modern, full-stack application built to strip away visual noise. Built strictly in monochrome, it forces focus entirely on the generated art.
+                </p>
+                <p class="about-text">
+                    Powered by pure HTML/JS, Node.js, MongoDB, and Hugging Face's state-of-the-art diffusion models.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
