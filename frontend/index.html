@@ -3,40 +3,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Noir AI - Art Generator</title>
+    <title>Noir AI — AI Art Generator | Create Stunning Visuals</title>
+    <meta name="description" content="Noir AI is a premium AI-powered art generator. Transform your ideas into breathtaking visuals with cutting-edge diffusion models.">
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <nav class="navbar">
         <div class="logo">NOIR<span class="font-light">AI</span></div>
         <div class="nav-links">
-            <a href="#" data-target="home-section" class="active">Home</a>
-            <a href="#" data-target="generate-section">Generate</a>
-            <a href="#" data-target="gallery-section">Gallery</a>
-            <a href="#" data-target="about-section">About</a>
+            <a href="#" data-target="home-section" class="active" id="nav-home">Home</a>
+            <a href="#" data-target="generate-section" id="nav-generate">Studio</a>
+            <a href="#" data-target="gallery-section" id="nav-gallery">Gallery</a>
+            <a href="#" data-target="about-section" id="nav-about">About</a>
         </div>
     </nav>
 
     <main>
+        <!-- Hero Section -->
         <section id="home-section" class="page-section">
             <div class="hero">
-                <h1 class="hero-title">CREATE THE UNSEEN.</h1>
+                <div class="hero-badge">
+                    <span class="dot"></span>
+                    AI-Powered Art Studio
+                </div>
+                <h1 class="hero-title">
+                    Create the<br><span class="gradient-text">Unseen.</span>
+                </h1>
                 <p class="hero-subtitle">
-                    Transform your thoughts into striking visual art. Powered by AI, designed with minimalism. No noise, just strict monochrome focus.
+                    Transform your imagination into stunning visual art. Powered by state-of-the-art AI diffusion models, crafted for creatives.
                 </p>
-                <button class="btn btn-primary" onclick="navigateTo('generate-section')">START GENERATING</button>
+                <div class="hero-actions">
+                    <button class="btn btn-primary" onclick="navigateTo('generate-section')">
+                        <span>✦ Start Creating</span>
+                    </button>
+                    <button class="btn" onclick="navigateTo('gallery-section')">
+                        <span>View Gallery</span>
+                    </button>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">4</div>
+                        <div class="stat-label">Art Styles</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Formats</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">∞</div>
+                        <div class="stat-label">Possibilities</div>
+                    </div>
+                </div>
             </div>
         </section>
 
+        <!-- Generator Section -->
         <section id="generate-section" class="page-section hidden">
             <div class="generate-container">
                 <div class="form-side">
-                    <h2 class="section-title">STUDIO</h2>
+                    <h2 class="section-title">Studio</h2>
                     <form id="generate-form">
                         <div class="input-group">
                             <label>Vision (Prompt)</label>
-                            <textarea id="prompt" placeholder="Describe your masterpiece..." required></textarea>
+                            <textarea id="prompt" placeholder="Describe your masterpiece in vivid detail..." required></textarea>
                         </div>
                         
                         <div class="input-row">
@@ -62,15 +91,15 @@
                         <p id="error-message" class="error-text"></p>
                         
                         <button type="submit" class="btn btn-primary w-full" id="generate-btn">
-                            <span id="btn-text">GENERATE</span>
+                            <span id="btn-text">✦ Generate</span>
                         </button>
                     </form>
                 </div>
 
                 <div class="preview-side" id="preview-container">
-                    <span class="empty-text">CANVAS EMPTY</span>
+                    <span class="empty-text">Canvas Empty</span>
                     <div id="loader" class="loader hidden"></div>
-                    <img id="result-image" class="hidden" alt="Generated Output">
+                    <img id="result-image" class="hidden" alt="Generated AI Art">
                     <div id="image-actions" class="image-actions hidden">
                         <button class="btn btn-icon" id="download-btn" title="Download">↓</button>
                     </div>
@@ -78,27 +107,56 @@
             </div>
         </section>
 
+        <!-- Gallery Section -->
         <section id="gallery-section" class="page-section hidden">
             <div class="gallery-container">
-                <h2 class="section-title">ARCHIVES</h2>
+                <h2 class="section-title">Gallery</h2>
                 <div id="gallery-loader" class="loader hidden" style="margin: 50px auto;"></div>
                 <div id="gallery-grid" class="grid">
-                    </div>
+                </div>
             </div>
         </section>
 
+        <!-- About Section -->
         <section id="about-section" class="page-section hidden">
             <div class="about-container">
-                <h2 class="section-title text-center">ABOUT NOIR AI</h2>
+                <h2 class="section-title text-center">About Noir AI</h2>
                 <p class="about-text">
-                    Noir AI is a modern, full-stack application built to strip away visual noise. Built strictly in monochrome, it forces focus entirely on the generated art.
+                    Noir AI is a premium, full-stack AI art generation platform. We combine cutting-edge machine learning models with an intuitive creative studio.
                 </p>
                 <p class="about-text">
-                    Powered by pure HTML/JS, Node.js, MongoDB, and Hugging Face's state-of-the-art diffusion models.
+                    Every piece of art is generated on-the-fly using Pollinations.ai's powerful diffusion models, stored securely in MongoDB, and ready for instant download.
                 </p>
+                <div class="tech-stack">
+                    <span class="tech-tag">HTML / JS</span>
+                    <span class="tech-tag">Node.js</span>
+                    <span class="tech-tag">Express</span>
+                    <span class="tech-tag">MongoDB</span>
+                    <span class="tech-tag">Pollinations.ai</span>
+                    <span class="tech-tag">REST API</span>
+                </div>
             </div>
         </section>
     </main>
+
+    <footer class="footer">
+        Noir AI &copy; 2026 — Built with ♥ and AI
+    </footer>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-icon">🗑</div>
+            <h3 class="modal-title">Delete Image</h3>
+            <p class="modal-text">Are you sure you want to delete this image? This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="btn modal-cancel-btn" id="modal-cancel-btn">Cancel</button>
+                <button class="btn btn-danger" id="modal-confirm-btn">
+                    <span>Delete</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>
