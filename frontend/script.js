@@ -4,6 +4,33 @@ const API_URL = 'http://localhost:5000/api';
 // --- Global Variables ---
 let currentImageData = null;
 
+// --- Download Helper ---
+function downloadImage(imageUrl, filename) {
+    // Handle both base64 data URLs and remote URLs
+    if (imageUrl.startsWith('data:')) {
+        const a = document.createElement('a');
+        a.href = imageUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    } else {
+        fetch(imageUrl)
+            .then(res => res.blob())
+            .then(blob => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            })
+            .catch(err => console.error('Download failed:', err));
+    }
+}
+
 // --- Navigation Logic (Single Page App behavior) ---
 const navLinks = document.querySelectorAll('.nav-links a');
 const sections = document.querySelectorAll('.page-section');
@@ -116,6 +143,71 @@ downloadBtn.addEventListener('click', () => {
 
 
 // --- Gallery Logic ---
+let deleteTargetId = null;
+let deleteTargetCard = null;
+const deleteModal = document.getElementById('delete-modal');
+const modalCancelBtn = document.getElementById('modal-cancel-btn');
+const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+
+function showDeleteModal(imageId, cardElement) {
+    deleteTargetId = imageId;
+    deleteTargetCard = cardElement;
+    deleteModal.classList.remove('hidden');
+    // Trigger reflow for animation
+    deleteModal.offsetHeight;
+    deleteModal.classList.add('visible');
+}
+
+function hideDeleteModal() {
+    deleteModal.classList.remove('visible');
+    setTimeout(() => {
+        deleteModal.classList.add('hidden');
+        deleteTargetId = null;
+        deleteTargetCard = null;
+    }, 250);
+}
+
+modalCancelBtn.addEventListener('click', hideDeleteModal);
+deleteModal.addEventListener('click', (e) => {
+    if (e.target === deleteModal) hideDeleteModal();
+});
+
+modalConfirmBtn.addEventListener('click', async () => {
+    if (!deleteTargetId) return;
+
+    modalConfirmBtn.disabled = true;
+    modalConfirmBtn.querySelector('span').textContent = 'Deleting...';
+
+    try {
+        const response = await fetch(`${API_URL}/images/${deleteTargetId}`, {
+            method: 'DELETE'
+        });
+        const data = await response.json();
+
+        if (data.success) {
+            // Animate card removal
+            deleteTargetCard.classList.add('card-removing');
+            setTimeout(() => {
+                deleteTargetCard.remove();
+                // Check if gallery is now empty
+                const galleryGrid = document.getElementById('gallery-grid');
+                if (galleryGrid.children.length === 0) {
+                    galleryGrid.innerHTML = '<p style="color:#666">No images generated yet.</p>';
+                }
+            }, 400);
+            hideDeleteModal();
+        } else {
+            alert('Failed to delete image.');
+        }
+    } catch (error) {
+        console.error('Delete error:', error);
+        alert('Failed to delete image. Please try again.');
+    } finally {
+        modalConfirmBtn.disabled = false;
+        modalConfirmBtn.querySelector('span').textContent = 'Delete';
+    }
+});
+
 async function fetchGallery() {
     const galleryGrid = document.getElementById('gallery-grid');
     const galleryLoader = document.getElementById('gallery-loader');
@@ -143,19 +235,40 @@ async function fetchGallery() {
                 const card = document.createElement('div');
                 card.className = 'card';
                 card.innerHTML = `
-                    <img src="${image.imageUrl}" alt="AI Art">
-                    <p class="card-title">"${image.prompt}"</p>
-                    <div class="card-meta">
-                        <span>${image.style}</span>
-                        <span>${date}</span>
+                    <div class="card-img-wrapper">
+                        <img src="${image.imageUrl}" alt="AI Art">
+                        <div class="card-overlay-actions">
+                            <button class="card-download-btn" title="Download">↓</button>
+                            <button class="card-delete-btn" title="Delete">✕</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-title">"${image.prompt}"</p>
+                        <div class="card-meta">
+                            <span class="style-badge">${image.style}</span>
+                            <span>${date}</span>
+                        </div>
                     </div>
                 `;
+
+                // Attach download handler
+                card.querySelector('.card-download-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    downloadImage(image.imageUrl, `noir-ai-${Date.now()}.jpg`);
+                });
+
+                // Attach delete handler
+                card.querySelector('.card-delete-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showDeleteModal(image._id, card);
+                });
+
                 galleryGrid.appendChild(card);
             });
         }
     } catch (error) {
         console.error("Error fetching gallery:", error);
         galleryLoader.classList.add('hidden');
-        galleryGrid.innerHTML = '<p style="color:#ff4444">Failed to load archives.</p>';
+        galleryGrid.innerHTML = '<p style="color:#f5365c">Failed to load gallery.</p>';
     }
 }
