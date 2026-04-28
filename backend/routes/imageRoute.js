@@ -1,8 +1,9 @@
 import express from 'express';
-import { getAllImages } from '../controllers/imageController.js';
+import { getAllImages, deleteImage } from '../controllers/imageController.js';
 
 const router = express.Router();
 
 router.get('/', getAllImages);
+router.delete('/:id', deleteImage);
 
 export default router;
