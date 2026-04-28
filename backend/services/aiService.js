@@ -1,20 +1,69 @@
-// Service to handle AI generation using Stable Diffusion (via Pollinations)
-export const generateImageFromAPI = async (prompt, style, size) => {
-    
-    // 1. Modify prompt based on style
-    const styleModifiers = {
-        anime: "anime artwork, anime style, highly detailed",
-        cartoon: "cartoonish, 2d vector art, flat colors",
-        "3d": "3d render, unreal engine 5, octane render",
-        realistic: "photorealistic, 8k resolution, highly detailed"
-    };
-    
-    const finalPrompt = encodeURIComponent(`${prompt}, ${styleModifiers[style] || ''}`);
+// Service to handle AI image generation
+// Primary: Google Gemini 2.5 Flash (Free Tier)
+// Fallback: Pollinations.ai (Free, no key needed)
+
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+
+// --- Style Modifiers (shared) ---
+const styleModifiers = {
+    anime: "anime artwork, anime style, vibrant colors, highly detailed, studio quality",
+    cartoon: "cartoonish illustration, 2d vector art, flat colors, clean lines, professional",
+    "3d": "3d render, unreal engine 5, octane render, cinematic lighting, volumetric",
+    realistic: "photorealistic, 8k resolution, highly detailed, natural lighting, sharp focus"
+};
+
+// --- PRIMARY: Google Gemini ---
+async function generateWithGemini(prompt, style, size) {
+    const finalPrompt = `Generate an image of: ${prompt}, ${styleModifiers[style] || ''}, masterpiece, best quality`;
+
+    let aspectHint = '';
+    if (size === 'portrait') {
+        aspectHint = ', portrait orientation, vertical composition';
+    } else if (size === 'landscape') {
+        aspectHint = ', landscape orientation, horizontal composition, wide shot';
+    } else {
+        aspectHint = ', square composition';
+    }
+
+    const model = genAI.getGenerativeModel({
+        model: "gemini-2.5-flash-image",
+        generationConfig: {
+            responseModalities: ["image", "text"],
+        }
+    });
+
+    const result = await model.generateContent(finalPrompt + aspectHint);
+    const response = result.response;
+
+    if (!response.candidates || response.candidates.length === 0) {
+        throw new Error("No response from Gemini API");
+    }
+
+    const parts = response.candidates[0].content.parts;
+
+    for (const part of parts) {
+        if (part.inlineData) {
+            const mimeType = part.inlineData.mimeType || 'image/png';
+            const base64Data = part.inlineData.data;
+            return `data:${mimeType};base64,${base64Data}`;
+        }
+    }
+
+    throw new Error("No image was generated in the Gemini response.");
+}
+
+// --- FALLBACK: Pollinations.ai ---
+async function generateWithPollinations(prompt, style, size) {
+    const finalPrompt = encodeURIComponent(`${prompt}, ${styleModifiers[style] || ''}, masterpiece, best quality`);
     const randomSeed = Math.floor(Math.random() * 1000000);
 
-    // 2. Determine Dimensions based on Size Selection
     let width = 1024;
-    let height = 1024; // Default to Square
+    let height = 1024;
 
     if (size === 'portrait') {
         width = 768;
@@ -24,10 +73,8 @@ export const generateImageFromAPI = async (prompt, style, size) => {
         height = 768;
     }
 
-    // 3. Fetch from the API using dynamic dimensions
     const url = `https://image.pollinations.ai/prompt/${finalPrompt}?width=${width}&height=${height}&nologo=true&seed=${randomSeed}`;
 
-    // 4. Disguise as a browser to prevent Cloudflare blocking
     const response = await fetch(url, {
         method: 'GET',
         headers: {
@@ -37,13 +84,34 @@ export const generateImageFromAPI = async (prompt, style, size) => {
     });
 
     if (!response.ok) {
-        throw new Error(`Failed to generate image. Status: ${response.status}`);
+        throw new Error(`Pollinations failed. Status: ${response.status}`);
     }
 
-    // 5. Convert binary image blob to Base64
     const arrayBuffer = await response.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
     const base64Image = `data:image/jpeg;base64,${buffer.toString('base64')}`;
-    
+
     return base64Image;
+}
+
+// --- MAIN EXPORT: Try Gemini first, fallback to Pollinations ---
+export const generateImageFromAPI = async (prompt, style, size) => {
+    try {
+        console.log("⚡ Attempting Gemini 2.5 Flash...");
+        const image = await generateWithGemini(prompt, style, size);
+        console.log("✅ Gemini succeeded!");
+        return image;
+    } catch (geminiError) {
+        console.warn("⚠️  Gemini failed:", geminiError.message);
+        console.log("🔄 Falling back to Pollinations.ai...");
+
+        try {
+            const image = await generateWithPollinations(prompt, style, size);
+            console.log("✅ Pollinations succeeded!");
+            return image;
+        } catch (pollinationsError) {
+            console.error("❌ Pollinations also failed:", pollinationsError.message);
+            throw new Error("Both Gemini and Pollinations failed to generate an image. Please try again.");
+        }
+    }
 };
