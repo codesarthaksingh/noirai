@@ -1,0 +1,9 @@
+{
+  "name": "noir-ai-vercel",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "mongoose": "^9.5.0"
+  }
+}
