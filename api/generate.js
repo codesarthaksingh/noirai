@@ -2,6 +2,8 @@ import { connectDB } from '../lib/db.js';
 import Image from '../models/Image.js';
 import { generateImageFromAPI } from '../lib/aiService.js';
 
+export const maxDuration = 60;
+
 export default async function handler(req, res) {
     // Enable CORS for Vercel Serverless Function
     res.setHeader('Access-Control-Allow-Credentials', true);
