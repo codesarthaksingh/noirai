@@ -1,6 +1,9 @@
 import Image from '../models/Image.js';
 import { generateImageFromAPI } from '../services/aiService.js';
+<<<<<<< HEAD
 import mongoose from 'mongoose';
+=======
+>>>>>>> fbb71b44400e9534614a58ce3dcdc96206153b35
 
 export const generateImage = async (req, res) => {
     try {
@@ -13,6 +16,7 @@ export const generateImage = async (req, res) => {
         // 1. Generate image using AI Service (Now we are passing the 'size' variable here!)
         const base64Image = await generateImageFromAPI(prompt, style, size);
 
+<<<<<<< HEAD
         // 2. Save to MongoDB when available
         if (mongoose.connection.readyState !== 1) {
             return res.status(200).json({
@@ -28,6 +32,9 @@ export const generateImage = async (req, res) => {
             });
         }
 
+=======
+        // 2. Save to MongoDB
+>>>>>>> fbb71b44400e9534614a58ce3dcdc96206153b35
         const newImage = new Image({
             prompt,
             imageUrl: base64Image,
@@ -40,9 +47,13 @@ export const generateImage = async (req, res) => {
         res.status(201).json({ success: true, image: newImage });
     } catch (error) {
         console.error("Generation Error:", error);
+<<<<<<< HEAD
         res.status(500).json({
             success: false,
             error: error?.message || 'Server error generating image'
         });
+=======
+        res.status(500).json({ success: false, error: 'Server error generating image' });
+>>>>>>> fbb71b44400e9534614a58ce3dcdc96206153b35
     }
 };

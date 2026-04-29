@@ -23,11 +23,15 @@ app.use(express.json({ limit: '50mb' })); // Increased limit for base64 images
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 // Database Connection
+<<<<<<< HEAD
 connectDB().then((connected) => {
     if (!connected) {
         console.warn('MongoDB unavailable. API routes needing database may fail until connection is restored.');
     }
 });
+=======
+connectDB();
+>>>>>>> fbb71b44400e9534614a58ce3dcdc96206153b35
 
 // Routes
 app.use('/api/generate', generateRoute);

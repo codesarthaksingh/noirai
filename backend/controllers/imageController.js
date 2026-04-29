@@ -1,4 +1,5 @@
 import Image from '../models/Image.js';
+<<<<<<< HEAD
 import mongoose from 'mongoose';
 
 export const getAllImages = async (req, res) => {
@@ -11,6 +12,11 @@ export const getAllImages = async (req, res) => {
             });
         }
 
+=======
+
+export const getAllImages = async (req, res) => {
+    try {
+>>>>>>> fbb71b44400e9534614a58ce3dcdc96206153b35
         // Fetch all images sorted by newest first
         const images = await Image.find().sort({ createdAt: -1 });
         res.status(200).json({ success: true, images });
@@ -21,10 +27,13 @@ export const getAllImages = async (req, res) => {
 
 export const deleteImage = async (req, res) => {
     try {
+<<<<<<< HEAD
         if (mongoose.connection.readyState !== 1) {
             return res.status(503).json({ success: false, error: 'Database not connected' });
         }
 
+=======
+>>>>>>> fbb71b44400e9534614a58ce3dcdc96206153b35
         const { id } = req.params;
         const image = await Image.findByIdAndDelete(id);
 

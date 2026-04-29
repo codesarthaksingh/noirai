@@ -1,5 +1,6 @@
 // --- API Configuration ---
 const API_URL = 'http://localhost:5000/api';
+<<<<<<< HEAD
 const REQUEST_TIMEOUT_MS = 20000;
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
@@ -12,6 +13,8 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_M
         clearTimeout(timeoutId);
     }
 }
+=======
+>>>>>>> fbb71b44400e9534614a58ce3dcdc96206153b35
 
 // --- Global Variables ---
 let currentImageData = null;
@@ -112,7 +115,11 @@ generateForm.addEventListener('submit', async (e) => {
     loader.classList.remove('hidden');
 
     try {
+<<<<<<< HEAD
         const response = await fetchWithTimeout(`${API_URL}/generate`, {
+=======
+        const response = await fetch(`${API_URL}/generate`, {
+>>>>>>> fbb71b44400e9534614a58ce3dcdc96206153b35
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ prompt, style, size })
@@ -133,9 +140,13 @@ generateForm.addEventListener('submit', async (e) => {
         }
     } catch (error) {
         console.error("Error:", error);
+<<<<<<< HEAD
         errorMessage.textContent = error.name === 'AbortError'
             ? "Request timed out. Please try again."
             : (error.message || "Failed to generate image. Please try again.");
+=======
+        errorMessage.textContent = "Failed to generate image. Please try again.";
+>>>>>>> fbb71b44400e9534614a58ce3dcdc96206153b35
         loader.classList.add('hidden');
         emptyText.classList.remove('hidden');
     } finally {
@@ -193,7 +204,11 @@ modalConfirmBtn.addEventListener('click', async () => {
     modalConfirmBtn.querySelector('span').textContent = 'Deleting...';
 
     try {
+<<<<<<< HEAD
         const response = await fetchWithTimeout(`${API_URL}/images/${deleteTargetId}`, {
+=======
+        const response = await fetch(`${API_URL}/images/${deleteTargetId}`, {
+>>>>>>> fbb71b44400e9534614a58ce3dcdc96206153b35
             method: 'DELETE'
         });
         const data = await response.json();
@@ -231,7 +246,11 @@ async function fetchGallery() {
     galleryLoader.classList.remove('hidden');
 
     try {
+<<<<<<< HEAD
         const response = await fetchWithTimeout(`${API_URL}/images`);
+=======
+        const response = await fetch(`${API_URL}/images`);
+>>>>>>> fbb71b44400e9534614a58ce3dcdc96206153b35
         const data = await response.json();
 
         if (data.success) {
@@ -279,15 +298,22 @@ async function fetchGallery() {
 
                 galleryGrid.appendChild(card);
             });
+<<<<<<< HEAD
         } else {
             galleryLoader.classList.add('hidden');
             galleryGrid.innerHTML = `<p style="color:#f5365c">${data.error || 'Failed to load gallery.'}</p>`;
+=======
+>>>>>>> fbb71b44400e9534614a58ce3dcdc96206153b35
         }
     } catch (error) {
         console.error("Error fetching gallery:", error);
         galleryLoader.classList.add('hidden');
+<<<<<<< HEAD
         galleryGrid.innerHTML = error.name === 'AbortError'
             ? '<p style="color:#f5365c">Gallery request timed out. Please try again.</p>'
             : '<p style="color:#f5365c">Failed to load gallery.</p>';
+=======
+        galleryGrid.innerHTML = '<p style="color:#f5365c">Failed to load gallery.</p>';
+>>>>>>> fbb71b44400e9534614a58ce3dcdc96206153b35
     }
 }
